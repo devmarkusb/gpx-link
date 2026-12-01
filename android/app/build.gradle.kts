@@ -150,7 +150,7 @@ chaquopy {
     defaultConfig {
         version = "3.12"
         pip {
-            install("gpxpy>=1.6.2")
+            install("-r", "requirements.txt")
         }
     }
 }

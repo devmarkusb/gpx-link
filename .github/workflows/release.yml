@@ -55,6 +55,57 @@ jobs:
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
+  android:
+    name: Build and publish Android
+    needs: version
+    if: needs.version.outputs.released == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Dispatch Android release and wait for result
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ needs.version.outputs.release_tag }}
+        run: |
+          set -euo pipefail
+
+          previous_run_id=$(gh run list \
+            --workflow android-play.yml \
+            --branch "$RELEASE_TAG" \
+            --event workflow_dispatch \
+            --json databaseId \
+            --jq '.[0].databaseId // empty')
+
+          gh workflow run android-play.yml \
+            --ref "$RELEASE_TAG" \
+            --field track=internal \
+            --field require_play_upload=true
+
+          android_run_id=""
+          for attempt in $(seq 1 24); do
+            latest_run_id=$(gh run list \
+              --workflow android-play.yml \
+              --branch "$RELEASE_TAG" \
+              --event workflow_dispatch \
+              --limit 1 \
+              --json databaseId \
+              --jq '.[0].databaseId // empty')
+            if [ -n "$latest_run_id" ] && [ "$latest_run_id" != "$previous_run_id" ]; then
+              android_run_id="$latest_run_id"
+              break
+            fi
+            sleep 5
+          done
+
+          if [ -z "$android_run_id" ]; then
+            echo "::error::Android release workflow was dispatched but no run appeared."
+            exit 1
+          fi
+
+          gh run watch "$android_run_id" --exit-status
+
   publish:
     name: Publish to PyPI
     needs: version
