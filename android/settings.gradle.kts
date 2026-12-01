@@ -4,7 +4,7 @@ pluginManagement {
         mavenCentral()
     }
     plugins {
-        id("com.android.application") version "8.9.1"
+        id("com.android.application") version "9.5.3"
         id("org.jetbrains.kotlin.android") version "2.3.21"
         id("com.chaquo.python") version "16.1.0"
     }
