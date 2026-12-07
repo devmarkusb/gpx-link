@@ -1,9 +1,7 @@
 import java.util.Properties
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
     id("com.chaquo.python")
 }
 
@@ -55,6 +53,7 @@ android {
 
     buildFeatures {
         buildConfig = true
+        resValues = true
     }
 
     testOptions {
@@ -137,12 +136,6 @@ android {
         jniLibs {
             useLegacyPackaging = true
         }
-    }
-}
-
-kotlin {
-    compilerOptions {
-        jvmTarget.set(JvmTarget.JVM_17)
     }
 }
 
