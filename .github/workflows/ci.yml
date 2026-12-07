@@ -123,6 +123,11 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Set up Python 3.12 for Chaquopy
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
       - name: Validate Fastlane installation
         working-directory: android
         run: bundle exec fastlane --version
