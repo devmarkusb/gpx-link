@@ -13,3 +13,8 @@
 # reports point at actual source lines (retraced with mapping.txt).
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
+
+# Room calls the generated WorkManager database constructor by reflection at startup.
+-keep,allowoptimization class androidx.work.impl.WorkDatabase_Impl {
+    public <init>();
+}
