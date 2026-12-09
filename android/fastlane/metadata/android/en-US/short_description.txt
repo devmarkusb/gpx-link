@@ -1,1 +1,1 @@
-Open GPX track POIs in Google Maps.
+View your GPX route and open its marked stops in Google Maps.

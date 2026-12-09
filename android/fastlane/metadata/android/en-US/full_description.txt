@@ -1,20 +1,17 @@
-Maps GPX gives you direct links from GPX POIs into Google Maps details. Lightweight viewer for GPX files, tracks with POIs.
+Open a GPX file to see your route and its marked stops on one map. Tap a waypoint to look it up in Google Maps.
 
-Tip: Pair with GPX POI Enricher (companion app) to discover POIs along a route and save them into your GPX — then open them here again: https://play.google.com/store/apps/details?id=org.cismypa.gpxpoienricher&hl=en-US
+Maps GPX is for anyone with a GPX file. Campers can look up a campsite marked on the way to the coast. Hikers and runners can find the trailhead where their group is meeting. Cyclists can check the opening hours of a café marked on a club ride. Planning a road trip? Open your itinerary and tap a saved viewpoint to see where you’ll stop.
 
-<b>What you can do</b>
-• Open one or many GPX files and selectively view them on a map
-• Tap waypoint markers to open Google Maps with all the familiar richness of details
-• Short title information is shown marker labels
+<b>Explore your GPX files</b>
+• Follow the shape of tracks and routes on an OpenStreetMap basemap.
+• Open several GPX files together and choose which ones to show. Compare two routes or add a separate file of campsites to your route.
+• Tap a named waypoint to search Google Maps near its saved location. A waypoint without a specific name opens at its coordinates.
 
-<b>Who it is for</b>
-Campers, hikers, cyclists, runners, road-trip planners and anyone who already has GPX exports and wants a fast map-first view on their phone.
+<b>Add stops to a route</b>
+The optional GPX POI Enricher companion app can find places along a route or within a radius and save them as waypoints. Open the resulting GPX here to see those stops on the map.
+https://play.google.com/store/apps/details?id=org.cismypa.gpxpoienricher
 
-<b>Works with GPX POI Enricher</b>
-Automatically find interesting POIs along a route and save them along the track as GPX — ready to open here in Maps GPX.
+<b>Privacy and ads</b>
+No account is required. The map loads OpenStreetMap tiles and scripts over the internet. The app may show third-party ads. A one-time purchase in the project menu removes them.
 
-<b>Privacy</b>
-The app loads map tiles and scripts over the network (OpenStreetMap / CDNs) when you view the map. It may show third-party ads; you can remove ads permanently with a one-time in-app purchase from the project menu. No account required.
-
-<b>Open source</b>
-Built from the same GPX rendering core as the gpx-link project on GitHub — handy if you use the desktop or CLI tools too.
+Maps GPX is open source and shares its map renderer with the gpx-link desktop app and command-line tools.

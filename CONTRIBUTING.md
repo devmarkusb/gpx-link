@@ -141,7 +141,7 @@ Regenerate listing bitmaps and desktop GUI icons (Pillow is not a locked project
 uv run --with pillow python scripts/generate_brand_assets.py
 ```
 
-Replace placeholder screenshots with real device or emulator captures before a production listing if you want pixel-perfect accuracy.
+The generator uses the phone captures and route illustration in `scripts/play-assets/`. Update the captures there when the Android UI changes.
 
 ### Play Console checklist (maintainers)
 
