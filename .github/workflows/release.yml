@@ -64,6 +64,11 @@ jobs:
       actions: write
       contents: read
     steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.version.outputs.release_tag }}
+
       - name: Dispatch Android release and wait for result
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
