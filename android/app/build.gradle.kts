@@ -28,6 +28,7 @@ val repoRoot = rootProject.projectDir.parentFile
 val pyprojectToml = repoRoot.resolve("pyproject.toml")
 val (playVersionCode, playVersionName) = readVersionFromPyproject(pyprojectToml)
 val keystorePropertiesFile = rootProject.file("keystore.properties")
+val releaseSmokeTest = providers.gradleProperty("releaseSmokeTest").orNull == "true"
 
 /** Google test app id (AdMob) — safe for debug and CI; set real id for production release (see gradle.properties). */
 val admobTestAppId = "ca-app-pub-3940256099942544~3347511713"
@@ -121,7 +122,10 @@ android {
             ndk {
                 debugSymbolLevel = "SYMBOL_TABLE"
             }
-            if (keystorePropertiesFile.exists()) {
+            if (releaseSmokeTest) {
+                applicationIdSuffix = ".startupcheck"
+                signingConfig = signingConfigs.getByName("debug")
+            } else if (keystorePropertiesFile.exists()) {
                 signingConfig = signingConfigs.getByName("release")
             }
         }
