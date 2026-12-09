@@ -1,1 +1,1 @@
-View GPX on OpenStreetMap and open waypoints in Google Maps.
+From trailheads to campsites, look up the places marked on your GPX route.

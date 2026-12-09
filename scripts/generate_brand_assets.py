@@ -3,8 +3,6 @@
 
 from __future__ import annotations
 
-import math
-import shutil
 import sys
 from pathlib import Path
 
@@ -12,11 +10,12 @@ from PIL import Image, ImageDraw, ImageFont
 
 BLUE = (0x25, 0x63, 0xEB)
 WHITE = (255, 255, 255)
-NAVY_L = (0x0F, 0x17, 0x2A)
-NAVY_R = (0x1E, 0x3A, 0x5F)
+INK = "#143629"
+PAPER = "#FFF6E3"
 
 _REPO = Path(__file__).resolve().parent.parent
 OUT_DIR = _REPO / "android/fastlane/metadata/android/en-US/images"
+SOURCE_DIR = _REPO / "scripts/play-assets"
 SHOT_DIR = OUT_DIR / "phoneScreenshots"
 DESKTOP_ICON_DIR = _REPO / "src/gpx_link/gui/icons"
 DESKTOP_ICON_SIZES = (16, 32, 64, 128, 256, 512)
@@ -73,189 +72,39 @@ def gen_icon_512() -> Image.Image:
 
 
 def gen_feature_1024_500() -> Image.Image:
-    w, h = 1024, 500
-    img = Image.new("RGB", (w, h))
-    px = img.load()
-    for x in range(w):
-        t = x / (w - 1)
-        r = int(NAVY_L[0] + (NAVY_R[0] - NAVY_L[0]) * t)
-        g = int(NAVY_L[1] + (NAVY_R[1] - NAVY_L[1]) * t)
-        b = int(NAVY_L[2] + (NAVY_R[2] - NAVY_L[2]) * t)
-        for y in range(h):
-            px[x, y] = (r, g, b)
-    draw = ImageDraw.Draw(img)
-    title_font = try_font(56)
-    sub_font = try_font(22)
-    # Google Play may crop feature graphics horizontally in some listing cards.
-    # Keep important content away from the outer crop bands on each side.
-    draw.text((128, 140), "Maps GPX", font=title_font, fill=WHITE)
-    draw.text(
-        (128, 228),
-        "GPX on OpenStreetMap  ·  Open in Google Maps",
-        font=sub_font,
-        fill=(0xD4, 0xDE, 0xEA),
+    with Image.open(SOURCE_DIR / "route-landscape.jpg") as source:
+        image = source.convert("RGB")
+    draw = ImageDraw.Draw(image)
+    draw.text((96, 142), "Maps GPX", font=try_font(64), fill=INK)
+    draw.multiline_text(
+        (100, 230),
+        "Explore the stops\non your GPX route",
+        font=try_font(32),
+        fill=INK,
+        spacing=4,
     )
-    draw_pin(draw, 760, 230, scale=9.5, fill=BLUE, outline=(0x1D, 0x4E, 0xD8))
-    return img
+    return image
 
 
-def fake_map_base(im: Image.Image, x0: int, y0: int, x1: int, y1: int) -> None:
-    draw = ImageDraw.Draw(im)
-    draw.rectangle((x0, y0, x1, y1), fill=(0xF1, 0xF5, 0xF9))
-    step = 48
-    for gx in range(x0, x1, step):
-        draw.line((gx, y0, gx, y1), fill=(0xE2, 0xE8, 0xF0), width=1)
-    for gy in range(y0, y1, step):
-        draw.line((x0, gy, x1, gy), fill=(0xE2, 0xE8, 0xF0), width=1)
-    park = (0xBB, 0xF7, 0xD0)
-    draw.rounded_rectangle(
-        (x0 + 80, y0 + 120, x0 + 280, y0 + 420),
-        radius=24,
-        fill=park,
+def phone_card(source_name: str, caption: str) -> Image.Image:
+    image = Image.new("RGB", (1080, 1920), PAPER)
+    draw = ImageDraw.Draw(image)
+    draw.multiline_text(
+        (540, 148),
+        caption,
+        font=try_font(78),
+        fill=INK,
+        anchor="mm",
+        align="center",
+        spacing=0,
     )
-    sand = (0xFE, 0xE8, 0xCC)
-    draw.rounded_rectangle(
-        (x0 + 320, y0 + 60, x0 + 520, y0 + 200),
-        radius=20,
-        fill=sand,
-    )
-
-
-def screenshot_main() -> Image.Image:
-    w, h = 1080, 1920
-    img = Image.new("RGB", (w, h), (0xFA, 0xFA, 0xFA))
-    draw = ImageDraw.Draw(img)
-    status_h = 72
-    draw.rectangle((0, 0, w, status_h), fill=(0x0F, 0x17, 0x2A))
-    tb_h = 144
-    draw.rectangle((0, status_h, w, status_h + tb_h), fill=BLUE)
-    title_font = try_font(42)
-    draw.text((40, status_h + 42), "Maps GPX", font=title_font, fill=WHITE)
-    body_top = status_h + tb_h
-    split = int(w * 0.35)
-    draw.rectangle((0, body_top, split, h), fill=WHITE)
-    draw.line((split, body_top, split, h), fill=(0xE5, 0xE7, 0xEB), width=2)
-    fake_map_base(img, split + 2, body_top, w - 1, h - 1)
-    poly = [
-        (split + 180, body_top + 280),
-        (split + 420, body_top + 520),
-        (split + 720, body_top + 380),
-        (split + 620, body_top + 900),
-        (split + 340, body_top + 820),
-    ]
-    draw.line(poly + [poly[0]], fill=BLUE, width=10)
-    for px, py in poly:
-        r = 14
-        draw.ellipse((px - r, py - r, px + r, py + r), fill=BLUE, outline=WHITE)
-    row_font = try_font(28)
-    for i, name in enumerate(["hike.gpx", "route.gpx"]):
-        y = body_top + 40 + i * 120
-        outline_ul = (0xE5, 0xE7, 0xEB)
-        draw.rounded_rectangle(
-            (16, y, split - 16, y + 96),
-            radius=12,
-            outline=outline_ul,
-            width=2,
-        )
-        draw.rectangle((36, y + 36, 68, y + 68), outline=BLUE, width=3)
-        draw.line((44, y + 48, 60, y + 48), fill=BLUE, width=3)
-        draw.line((52, y + 40, 52, y + 56), fill=BLUE, width=3)
-        draw.text((88, y + 28), name, font=row_font, fill=(0x11, 0x18, 0x27))
-    cap_font = try_font(24)
-    draw.rectangle((0, h - 56, w, h), fill=(0x0F, 0x17, 0x2A))
-    muted = (0x64, 0x74, 0x8B)
-    draw.text(
-        (split + 40, body_top + 36),
-        "OpenStreetMap view",
-        font=cap_font,
-        fill=muted,
-    )
-    return img
-
-
-def screenshot_map_focus() -> Image.Image:
-    w, h = 1080, 1920
-    img = Image.new("RGB", (w, h), (0xFA, 0xFA, 0xFA))
-    draw = ImageDraw.Draw(img)
-    status_h = 72
-    draw.rectangle((0, 0, w, status_h), fill=(0x0F, 0x17, 0x2A))
-    tb_h = 144
-    draw.rectangle((0, status_h, w, status_h + tb_h), fill=BLUE)
-    draw.text((40, status_h + 42), "Maps GPX", font=try_font(42), fill=WHITE)
-    body_top = status_h + tb_h
-    fake_map_base(img, 0, body_top, w - 1, h - 120)
-    cx, cy = w // 2, body_top + (h - body_top) // 2 - 80
-    for angle in range(0, 360, 55):
-        rad = math.radians(angle)
-        px = cx + 280 * math.cos(rad)
-        py = cy + 280 * math.sin(rad)
-        draw.line((cx, cy, px, py), fill=BLUE, width=8)
-    chip_y = h - 280
-    chip_outline = (0xE5, 0xE7, 0xEB)
-    draw.rounded_rectangle(
-        (80, chip_y, w - 80, chip_y + 72),
-        radius=36,
-        fill=(0xFF, 0xFF, 0xFF),
-        outline=chip_outline,
-        width=2,
-    )
-    draw.text(
-        (120, chip_y + 22),
-        "Tap markers to open in Google Maps",
-        font=try_font(26),
-        fill=(0x47, 0x4F, 0x5E),
-    )
-    draw_pin(draw, cx, cy - 40, scale=14, fill=BLUE)
-    draw.rectangle((0, h - 56, w, h), fill=(0x0F, 0x17, 0x2A))
-    return img
-
-
-def screenshot_open_flow() -> Image.Image:
-    w, h = 1080, 1920
-    img = Image.new("RGB", (w, h), (0xFA, 0xFA, 0xFA))
-    draw = ImageDraw.Draw(img)
-    status_h = 72
-    draw.rectangle((0, 0, w, status_h), fill=(0x0F, 0x17, 0x2A))
-    tb_h = 144
-    draw.rectangle((0, status_h, w, status_h + tb_h), fill=BLUE)
-    draw.text((40, status_h + 42), "Maps GPX", font=try_font(42), fill=WHITE)
-    body_top = status_h + tb_h
-    sheet_top = body_top + 120
-    sheet_outline = (0xE5, 0xE7, 0xEB)
-    draw.rounded_rectangle(
-        (40, sheet_top, w - 40, h - 200),
-        radius=28,
-        fill=WHITE,
-        outline=sheet_outline,
-        width=2,
-    )
-    ink = (0x11, 0x18, 0x27)
-    draw.text((80, sheet_top + 48), "Open GPX files", font=try_font(36), fill=ink)
-    hint_font = try_font(26)
-    draw.text(
-        (80, sheet_top + 110),
-        "Pick one or more GPX files from storage or cloud providers.",
-        font=hint_font,
-        fill=(0x64, 0x74, 0x8B),
-    )
-    names = ["morning_run.gpx", "trail_export.gpx", "bike_loop.gpx"]
-    for i, name in enumerate(names):
-        y = sheet_top + 200 + i * 112
-        row_outline = (0xE5, 0xE7, 0xEB)
-        draw.rounded_rectangle(
-            (72, y, w - 72, y + 88),
-            radius=16,
-            fill=(0xF8, 0xFA, 0xFC),
-            outline=row_outline,
-        )
-        draw.text((104, y + 26), name, font=try_font(30), fill=ink)
-    fab_r = 56
-    fx, fy = w - fab_r - 64, h - fab_r - 180
-    draw.ellipse((fx - fab_r, fy - fab_r, fx + fab_r, fy + fab_r), fill=BLUE)
-    draw.line((fx - 28, fy, fx + 28, fy), fill=WHITE, width=8)
-    draw.line((fx, fy - 28, fx, fy + 28), fill=WHITE, width=8)
-    draw.rectangle((0, h - 56, w, h), fill=(0x0F, 0x17, 0x2A))
-    return img
+    with Image.open(SOURCE_DIR / source_name) as source:
+        capture = source.convert("RGB")
+    # Center the complete capture, including map attribution and navigation.
+    capture = capture.resize((800, 1600), Image.Resampling.LANCZOS)
+    draw.rectangle((137, 287, 942, 1892), fill=INK)
+    image.paste(capture, (140, 290))
+    return image
 
 
 def write_desktop_icons(icon: Image.Image) -> None:
@@ -286,25 +135,24 @@ def main() -> int:
     print(f"Wrote {feat_path}")
 
     shots = [
-        ("01-main.png", screenshot_main()),
-        ("02-map-focus.png", screenshot_map_focus()),
-        ("03-open-gpx.png", screenshot_open_flow()),
+        (
+            "01-Screenshot_20260507-233753_Maps GPX.jpg",
+            "01-waypoints",
+            "Look up a route stop\nin Google Maps",
+        ),
+        (
+            "02-Screenshot_20260508-002540_Maps GPX.jpg",
+            "02-files",
+            "Choose which GPX\nfiles to show",
+        ),
+        (
+            "03-Screenshot_20260508-002659_Maps GPX.jpg",
+            "03-route",
+            "See the whole route\nand its stops",
+        ),
     ]
-    for name, im in shots:
-        p = SHOT_DIR / name
-        im.save(p, "PNG", optimize=True)
-        print(f"Wrote {p}")
-
-    # Play needs at least one 7" and one 10" tablet listing image.
-    # Supply maps sevenInchScreenshots / tenInchScreenshots folders to those slots.
-    first_phone = shots[0][0]
-    src = SHOT_DIR / first_phone
-    for sub in ("sevenInchScreenshots", "tenInchScreenshots"):
-        dest_dir = OUT_DIR / sub
-        dest_dir.mkdir(parents=True, exist_ok=True)
-        dest = dest_dir / first_phone
-        shutil.copy2(src, dest)
-        print(f"Wrote {dest} (same image as phone {first_phone} for {sub})")
+    for source_name, name, caption in shots:
+        phone_card(source_name, caption).save(SHOT_DIR / f"{name}.png", optimize=True)
 
     return 0
 
