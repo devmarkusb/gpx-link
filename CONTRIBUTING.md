@@ -102,7 +102,7 @@ On macOS, prefer **Ruby 3.3+** if you run **Fastlane** locally (`bundle install`
 
 ### CI: `.github/workflows/android-play.yml`
 
-Runs on **push** of a **`v*`** tag or on **manual `workflow_dispatch`**. The Release workflow pushes that tag with a deploy key, so the tag push starts this workflow.
+The Release workflow dispatches the Android workflow for each new release tag. Maintainers can also run it manually.
 
 **Required repository secrets** for a signed release build:
 
@@ -117,7 +117,7 @@ Optional: **`PLAY_SERVICE_ACCOUNT_JSON`** — JSON key for the Play Developer AP
 
 Optional (recommended before **production** AdMob / billing): **`ADMOB_APPLICATION_ID`**, **`ADMOB_BANNER_UNIT_ID`**, **`ADMOB_INTERSTITIAL_UNIT_ID`**, **`PLAY_REMOVE_ADS_PRODUCT_ID`** — read by the Gradle release build so the signed build uses your real AdMob app id, ad units, and in-app product id. If unset, release still builds using Google’s **test** AdMob ids from `android/app/build.gradle.kts` (fine for internal testing; replace for store monetization). Local overrides are also supported via `android/gradle.properties` (`gpxlink.*` keys); see **`android/fastlane/metadata/android/en-US/play_store_notes.txt`**.
 
-Manual runs can choose Play **track** (`internal`, `alpha`, `beta`, `production`) and, with **Push fastlane metadata to Play** enabled, upload the full **store listing** (not only the binary): titles, descriptions, promotional text, **graphics** (icon, feature graphic, screenshots), and **per-version release notes**. Tag-triggered runs upload the **AAB only** unless you change the workflow; use **workflow_dispatch** with that checkbox when you want listing assets pushed.
+Automated releases upload the AAB to the internal track together with the store listing, screenshots and release notes. Manual runs use the same defaults and can select another track or set `upload_store_listing=false` for a binary-only upload.
 
 ### Play store listing (Fastlane, English US)
 

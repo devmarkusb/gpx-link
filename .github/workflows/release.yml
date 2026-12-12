@@ -86,6 +86,7 @@ jobs:
           gh workflow run android-play.yml \
             --ref "$RELEASE_TAG" \
             --field track=internal \
+            --field upload_store_listing=true \
             --field require_play_upload=true
 
           android_run_id=""
