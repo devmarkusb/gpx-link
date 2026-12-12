@@ -389,6 +389,7 @@ class MainActivity : AppCompatActivity() {
                 activity = this,
                 productId = BuildConfig.REMOVE_ADS_PRODUCT_ID,
                 prefsName = PREFS_NAME,
+                onCheckoutError = ::showCheckoutRetry,
                 onAdFreeChanged = { adFree -> runOnUiThread { applyAdFreeUi(adFree) } },
             )
         removeAdsBilling = billing
@@ -538,6 +539,14 @@ class MainActivity : AppCompatActivity() {
         billing.launchRemoveAdsPurchase()
     }
 
+    private fun showCheckoutRetry() {
+        MaterialAlertDialogBuilder(this)
+            .setMessage(R.string.checkout_unavailable)
+            .setPositiveButton(R.string.retry_checkout) { _, _ -> promptRemoveAdsPurchase() }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
     private fun restorePurchases() {
         removeAdsBilling?.refreshOwnedPurchases()
         Toast.makeText(this, R.string.restore_purchases_done, Toast.LENGTH_SHORT).show()
@@ -667,7 +676,10 @@ class MainActivity : AppCompatActivity() {
     private fun showProjectMenu() {
         PopupMenu(this, toolbar, Gravity.START).apply {
             menuInflater.inflate(R.menu.menu_project, menu)
-            menu.findItem(R.id.action_remove_ads)?.isVisible = !isAdFreeOwned()
+            menu.findItem(R.id.action_remove_ads)?.apply {
+                isVisible = !isAdFreeOwned()
+                removeAdsBilling?.formattedPrice?.let { title = getString(R.string.remove_ads_price, it) }
+            }
             menu.findItem(R.id.menu_marker_labels)?.let { item ->
                 val mode = markerLabelsFromPrefs()
                 item.title =

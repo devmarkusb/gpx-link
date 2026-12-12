@@ -44,4 +44,7 @@
     <string name="marker_labels_auto">Auto (few in view)</string>
     <string name="marker_labels_on">On</string>
     <string name="marker_labels_off">Off</string>
+    <string name="remove_ads_price">Remove ads · %1$s one-time</string>
+    <string name="checkout_unavailable">Google Play couldn’t complete checkout. Try again?</string>
+    <string name="retry_checkout">Retry</string>
 </resources>
