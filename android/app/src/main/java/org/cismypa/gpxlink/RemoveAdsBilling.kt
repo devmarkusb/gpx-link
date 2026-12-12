@@ -22,6 +22,7 @@ class RemoveAdsBilling(
     private val activity: Activity,
     private val productId: String,
     private val prefsName: String,
+    private val onCheckoutError: () -> Unit,
     private val onAdFreeChanged: (Boolean) -> Unit,
 ) : PurchasesUpdatedListener {
 
@@ -31,6 +32,16 @@ class RemoveAdsBilling(
 
     private var billingClient: BillingClient? = null
     private var pendingProductDetails: ProductDetails? = null
+
+    private var checkoutRequested = false
+    private var queryingProduct = false
+    private var connecting = false
+
+    private val ProductDetails.selectedOffer
+        get() = oneTimePurchaseOfferDetailsList?.firstOrNull() ?: oneTimePurchaseOfferDetails
+
+    val formattedPrice: String?
+        get() = pendingProductDetails?.selectedOffer?.formattedPrice
 
     private fun prefs() = activity.getSharedPreferences(prefsName, Context.MODE_PRIVATE)
 
@@ -50,18 +61,29 @@ class RemoveAdsBilling(
                 .enableAutoServiceReconnection()
                 .build()
         billingClient = client
+        connect(client)
+    }
+
+    private fun connect(client: BillingClient) {
+        if (connecting) return
+        connecting = true
         client.startConnection(
             object : BillingClientStateListener {
                 override fun onBillingSetupFinished(billingResult: BillingResult) {
-                    if (billingResult.responseCode != BillingClient.BillingResponseCode.OK) {
-                        return
+                    activity.runOnUiThread {
+                        if (billingClient !== client) return@runOnUiThread
+                        connecting = false
+                        if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+                            syncOwnedPurchases()
+                            queryProduct(client)
+                        } else if (checkoutRequested) {
+                            checkoutFailed()
+                        }
                     }
-                    syncOwnedPurchases()
-                    prefetchProductDetails()
                 }
 
                 override fun onBillingServiceDisconnected() {
-                    pendingProductDetails = null
+                    activity.runOnUiThread { pendingProductDetails = null }
                 }
             },
         )
@@ -77,8 +99,9 @@ class RemoveAdsBilling(
         syncOwnedPurchases()
     }
 
-    private fun prefetchProductDetails() {
-        val client = billingClient ?: return
+    private fun queryProduct(client: BillingClient) {
+        if (queryingProduct) return
+        queryingProduct = true
         val product =
             QueryProductDetailsParams.Product.newBuilder()
                 .setProductId(productId)
@@ -86,38 +109,40 @@ class RemoveAdsBilling(
                 .build()
         val params = QueryProductDetailsParams.newBuilder().setProductList(listOf(product)).build()
         client.queryProductDetailsAsync(params) { result, queryProductDetailsResult ->
-            if (result.responseCode != BillingClient.BillingResponseCode.OK) return@queryProductDetailsAsync
-            pendingProductDetails = queryProductDetailsResult.productDetailsList.firstOrNull()
+            activity.runOnUiThread {
+                if (billingClient !== client || activity.isFinishing || activity.isDestroyed) return@runOnUiThread
+                queryingProduct = false
+                val details = queryProductDetailsResult.productDetailsList.firstOrNull { it.productId == productId }
+                    ?.takeIf { result.responseCode == BillingClient.BillingResponseCode.OK && it.selectedOffer != null }
+                pendingProductDetails = details
+                if (checkoutRequested) {
+                    if (details == null) checkoutFailed() else launchWithDetails(client, details)
+                }
+            }
         }
     }
 
     fun launchRemoveAdsPurchase() {
         val client = billingClient ?: return
-        if (!client.isReady) return
+        if (checkoutRequested || isAdFreeCached()) return
+        checkoutRequested = true
         val details = pendingProductDetails
-        if (details != null) {
-            launchWithDetails(client, details)
-            return
-        }
-        val product =
-            QueryProductDetailsParams.Product.newBuilder()
-                .setProductId(productId)
-                .setProductType(BillingClient.ProductType.INAPP)
-                .build()
-        val params = QueryProductDetailsParams.newBuilder().setProductList(listOf(product)).build()
-        client.queryProductDetailsAsync(params) { result, queryProductDetailsResult ->
-            if (result.responseCode != BillingClient.BillingResponseCode.OK) return@queryProductDetailsAsync
-            val pd = queryProductDetailsResult.productDetailsList.firstOrNull()
-                ?: return@queryProductDetailsAsync
-            pendingProductDetails = pd
-            activity.runOnUiThread { launchWithDetails(client, pd) }
+        when {
+            !client.isReady -> connect(client)
+            details == null -> queryProduct(client)
+            else -> launchWithDetails(client, details)
         }
     }
 
+    private fun checkoutFailed() {
+        if (!checkoutRequested) return
+        checkoutRequested = false
+        pendingProductDetails = null
+        if (!activity.isFinishing && !activity.isDestroyed && billingClient != null) onCheckoutError()
+    }
+
     private fun launchWithDetails(client: BillingClient, details: ProductDetails) {
-        val offerToken =
-            details.oneTimePurchaseOfferDetailsList?.firstOrNull()?.offerToken
-                ?: details.oneTimePurchaseOfferDetails?.offerToken
+        val offerToken = details.selectedOffer?.offerToken
         val productParamsBuilder =
             BillingFlowParams.ProductDetailsParams.newBuilder()
                 .setProductDetails(details)
@@ -128,7 +153,19 @@ class RemoveAdsBilling(
             BillingFlowParams.newBuilder()
                 .setProductDetailsParamsList(listOf(productParamsBuilder.build()))
                 .build()
-        client.launchBillingFlow(activity, flowParams)
+        val result = client.launchBillingFlow(activity, flowParams)
+        if (result.responseCode != BillingClient.BillingResponseCode.OK) handleCheckoutResult(result)
+    }
+
+    private fun handleCheckoutResult(result: BillingResult) {
+        when (result.responseCode) {
+            BillingClient.BillingResponseCode.USER_CANCELED -> checkoutRequested = false
+            BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> {
+                checkoutRequested = false
+                syncOwnedPurchases()
+            }
+            else -> checkoutFailed()
+        }
     }
 
     private fun syncOwnedPurchases() {
@@ -175,14 +212,14 @@ class RemoveAdsBilling(
     override fun onPurchasesUpdated(billingResult: BillingResult, purchases: MutableList<Purchase>?) {
         when (billingResult.responseCode) {
             BillingClient.BillingResponseCode.OK -> {
+                activity.runOnUiThread { checkoutRequested = false }
                 if (purchases != null) {
                     applyPurchasesList(purchases)
                 } else {
                     syncOwnedPurchases()
                 }
             }
-            BillingClient.BillingResponseCode.USER_CANCELED -> Unit
-            else -> syncOwnedPurchases()
+            else -> activity.runOnUiThread { handleCheckoutResult(billingResult) }
         }
     }
 }
