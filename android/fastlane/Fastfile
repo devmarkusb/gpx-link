@@ -161,10 +161,14 @@ platform :android do
     )
   end
 
-  # Listing text, graphics, screenshots, changelogs — no AAB/APK. Same Play track as binary uploads.
+  # Listing text, graphics, screenshots — no AAB/APK. Same Play track as binary uploads.
   # Use when the store listing changed but versionCode did not (avoids duplicate-version rejection).
-  # “What’s new”: edit fastlane/metadata/android/<locale>/whatsnew.txt; numbered changelogs are synced
-  # from pyproject.toml before upload. Override with version_code: or PLAY_VERSION_CODE if needed.
+  # “What’s new”: edit fastlane/metadata/android/<locale>/whatsnew.txt. A changelog is only
+  # attached when it belongs to an already-uploaded release: an explicit version_code: /
+  # PLAY_VERSION_CODE override, or the highest numbered changelog committed in the repo.
+  # This lane uploads no AAB, so the current pyproject versionCode usually has no release in
+  # Play Console yet; forcing a changelog onto it fails in supply with “Could not find
+  # release for version code ...”. Without an existing release, changelog upload is skipped.
   lane :upload_play_metadata_only do |options|
     track = (options[:track] || ENV["PLAY_TRACK"] || "internal").to_s
     json = ENV["PLAY_SERVICE_ACCOUNT_JSON"]
@@ -177,16 +181,19 @@ platform :android do
     end
 
     metadata_path = play_metadata_android_dir
-    version_code = resolve_play_version_code(options)
-    if version_code.nil?
-      UI.user_error!(
-        "Could not determine Android versionCode (check repo-root pyproject.toml `version = \"…\"`, " \
-        "or pass version_code: / set PLAY_VERSION_CODE).",
-      )
-    end
+    override = options[:version_code] || ENV["PLAY_VERSION_CODE"]
+    version_code = if override && !override.to_s.strip.empty?
+                     Integer(override.to_s.strip, 10)
+                   else
+                     infer_play_version_code_from_changelogs
+                   end
 
-    sync_play_whatsnew_to_changelogs!(version_code)
-    has_changelogs = !play_numeric_changelog_paths(metadata_path).empty?
+    if version_code.nil?
+      UI.message("No uploaded release versionCode for a changelog; skipping changelog upload in metadata-only lane.")
+    else
+      sync_play_whatsnew_to_changelogs!(version_code)
+    end
+    has_changelogs = !version_code.nil? && !play_numeric_changelog_paths(metadata_path).empty?
 
     rs = ENV["PLAY_RELEASE_STATUS"]&.strip
     changelog_opts = {}
