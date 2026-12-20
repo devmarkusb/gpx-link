@@ -1,8 +1,14 @@
 # AdMob mediation — setup runbook
 
-The mediation **adapters are already in the build** (`android/app/build.gradle.kts`). Nothing
-here needs code. Everything below is account/console work; this file is the checklist so it stays
-mechanical instead of research. Do it once per network, then never again.
+The code needs no change: each phase starts by **uncommenting that network's adapter line** in
+`android/app/build.gradle.kts` (and, for Mintegral, its Maven repository in
+`android/settings.gradle.kts`) and rebuilding once. Everything else is account/console work; this
+file is the checklist so it stays mechanical instead of research. Do it once per network, then
+never again.
+
+Adapter lines stay commented out until the network is configured in AdMob: each adapter adds the
+network's SDK to the APK (native libs, and for Meta an extra dex under `assets/`) and earns
+nothing until a mediation group maps to it.
 
 AdMob's mediation configuration is console-only (the `mediationGroups` API is limited-access and
 not worth the approval effort), and every network needs its own account first. Budget roughly
@@ -24,8 +30,9 @@ Play Console SDK declaration in sync with what is actually serving.
 
 ## Per network: the shape of the work
 
-Every network is the same five moves:
+Every network is the same six moves:
 
+0. Uncomment the network's adapter line in `android/app/build.gradle.kts`, rebuild.
 1. Create an account, register the Android app, create **bidding** placements for the
    **banner** and **interstitial** formats.
 2. Copy the network's IDs.
@@ -40,6 +47,11 @@ The sections below give the exact click path per network.
 ---
 
 ## Phase 1 — Meta Audience Network
+
+Build first:
+
+- [ ] Uncomment `implementation("com.google.ads.mediation:facebook:6.22.1.0")` in
+      `android/app/build.gradle.kts` and rebuild.
 
 Account and placements (business.facebook.com/pub/start):
 
@@ -74,6 +86,10 @@ Turn Meta test mode **off** before release.
 
 ## Phase 2 — AppLovin
 
+Build first:
+
+- [ ] Uncomment the `applovin` line in `android/app/build.gradle.kts` and rebuild.
+
 Account (dash.applovin.com):
 
 1. [ ] Sign up / log in → **Account → Keys** → copy the **SDK Key** (and the **Report Key**,
@@ -92,6 +108,10 @@ AdMob:
 publisher id).
 
 ## Phase 2 — Unity Ads
+
+Build first:
+
+- [ ] Uncomment the `unity-ads` and `unity` lines in `android/app/build.gradle.kts` and rebuild.
 
 Account (cloud.unity.com):
 
@@ -118,6 +138,11 @@ Testing: Unity has **Force test mode** per app (Monetization → Testing). Use a
 **Unity Ads (Bidding)** to verify, then disable test mode.
 
 ## Phase 3 — Mintegral (optional)
+
+Build first:
+
+- [ ] Uncomment the `mintegral` line in `android/app/build.gradle.kts` **and** its Maven
+      repository in `android/settings.gradle.kts`, then rebuild.
 
 Account (dev.mintegral.com):
 

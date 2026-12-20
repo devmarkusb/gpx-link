@@ -14,10 +14,10 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        // Mintegral Android SDK, pulled in by its AdMob mediation adapter.
-        maven {
-            url = uri("https://dl-maven-android.mintegral.com/repository/mbridge_android_sdk_oversea")
-        }
+        // Mintegral's Android SDK, for its AdMob mediation adapter (Phase 3, android/MEDIATION.md).
+        // maven {
+        //     url = uri("https://dl-maven-android.mintegral.com/repository/mbridge_android_sdk_oversea")
+        // }
     }
 }
 
