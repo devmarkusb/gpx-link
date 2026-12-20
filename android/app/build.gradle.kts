@@ -178,4 +178,20 @@ dependencies {
     implementation("com.google.android.gms:play-services-ads:25.5.0")
     implementation("com.android.billingclient:billing-ktx:9.1.0")
     implementation("com.google.android.ump:user-messaging-platform:4.0.0")
+    // AdMob mediation bidding adapters: extra demand sources that compete in the same auction.
+    // Each one also adds the network's own SDK to the APK. Versions are the ones documented as
+    // compatible with play-services-ads 25.5.0 on developers.google.com/admob/android/mediation/….
+    // Adapters alone earn nothing: each network needs an account, a bidding partnership and an ad
+    // source mapping in the AdMob UI (see android/fastlane/metadata/android/en-US/play_store_notes.txt).
+    implementation("com.google.ads.mediation:facebook:6.22.1.0")
+    implementation("com.google.ads.mediation:applovin:13.7.1.0")
+    implementation("com.unity3d.ads:unity-ads:4.22.0")
+    implementation("com.google.ads.mediation:unity:4.22.0.0")
+    implementation("com.google.ads.mediation:mintegral:17.2.31.0")
+}
+
+// Mediation adapters may pull in the Google Mobile Ads *Next-Gen* SDK next to the legacy
+// play-services-ads dependency used here; Google's adapter guides exclude it for legacy setups.
+configurations.configureEach {
+    exclude(group = "com.google.android.libraries.ads.mobile.sdk", module = "ads-mobile-sdk")
 }
