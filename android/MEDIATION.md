@@ -176,10 +176,22 @@ direct Mintegral account).
 
 ## APK size trade-off
 
-Each adapter adds the network SDK (roughly 1–5 MB before R8). Phase 1 alone is a good
-size/revenue trade; if the debug APK grows more than you like, drop a network by removing its
-dependency in `android/app/build.gradle.kts` (and, for Mintegral, the Maven repository in
-`android/settings.gradle.kts`).
+Measured on debug builds (uncompressed APK content):
+
+| Configuration | APK content | dex | removed payload |
+| ------------- | ----------- | --- | --------------- |
+| All four adapters | 88.0 MB (1477 files) | 36.4 MB | — |
+| Meta only | 71.5 MB (1131 files) | 23.7 MB | **16.5 MB uncompressed, ~7 MB compressed** |
+
+The three unconfigured adapters were dead weight in every download: 12.7 MB dex (AppLovin, Unity,
+Mintegral plus Meta's adapter code), ~3.4 MB native libs (AppLovin crash reporter, Unity
+coherence) and Mintegral's full resource set. R8 shrinks the code part in release builds, but not
+the native libs and not Meta's extra dex (`assets/audience_network/classes.dex`, 5.5 MB). Play
+splits native libs per ABI from the AAB, so the .so part is halved per device — the dex and asset
+part is not.
+
+Enabling a network costs one uncomment plus a rebuild; remove it the same way if its eCPM does not
+justify itself.
 
 ## Optional: verify revenue via the AdMob API
 
