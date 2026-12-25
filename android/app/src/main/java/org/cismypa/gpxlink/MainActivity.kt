@@ -15,6 +15,7 @@ import android.os.Bundle
 import android.os.CancellationSignal
 import android.os.Looper
 import android.os.Message
+import android.os.SystemClock
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import android.webkit.WebChromeClient
@@ -95,6 +96,8 @@ class MainActivity : AppCompatActivity() {
     private var interstitialAd: InterstitialAd? = null
     private var interstitialLoading = false
     private var interstitialShowing = false
+    /** Decides when a full-screen ad may interrupt; see [InterstitialPolicy]. */
+    private val interstitialPolicy = InterstitialPolicy()
     private var adsReady = false
     private var lastNotifiedAdFree: Boolean? = null
     private val importExecutor = Executors.newSingleThreadExecutor()
@@ -353,6 +356,19 @@ class MainActivity : AppCompatActivity() {
         setupAdsAndBilling()
     }
 
+    override fun onStart() {
+        super.onStart()
+        maybeShowReturnInterstitial()
+    }
+
+    override fun onStop() {
+        interstitialPolicy.noteBackground(
+            SystemClock.elapsedRealtime(),
+            whileAdShowing = interstitialShowing,
+        )
+        super.onStop()
+    }
+
     override fun onResume() {
         super.onResume()
         mapBannerAdView?.resume()
@@ -452,6 +468,11 @@ class MainActivity : AppCompatActivity() {
                 override fun onAdFailedToLoad(loadAdError: LoadAdError) {
                     adBannerContainer.visibility = View.GONE
                 }
+
+                override fun onAdClicked() {
+                    // Coming back from an ad click must not land on an interstitial.
+                    interstitialPolicy.noteAdClicked(SystemClock.elapsedRealtime())
+                }
             }
         adBannerContainer.removeAllViews()
         adBannerContainer.addView(adView)
@@ -519,6 +540,10 @@ class MainActivity : AppCompatActivity() {
 
         ad.fullScreenContentCallback =
             object : FullScreenContentCallback() {
+                override fun onAdShowedFullScreenContent() {
+                    interstitialPolicy.noteInterstitialShown(SystemClock.elapsedRealtime())
+                }
+
                 override fun onAdDismissedFullScreenContent() {
                     finishTransition()
                 }
@@ -530,12 +555,24 @@ class MainActivity : AppCompatActivity() {
         ad.show(this)
     }
 
+    /**
+     * Shows a full-screen ad on an eligible foreground return (never on cold start); see
+     * [InterstitialPolicy] for the exact rules. Nothing is gated behind it: the map is simply
+     * covered while the ad plays, and dismissing is always immediate.
+     */
+    private fun maybeShowReturnInterstitial() {
+        if (interstitialPolicy.shouldShowOnForegroundReturn(SystemClock.elapsedRealtime())) {
+            showInterstitialThen {}
+        }
+    }
+
     private fun promptRemoveAdsPurchase() {
         val billing = removeAdsBilling ?: return
         if (billing.isAdFreeCached()) {
             Toast.makeText(this, R.string.remove_ads_already_owned, Toast.LENGTH_LONG).show()
             return
         }
+        interstitialPolicy.noteExternalUiOpened()
         billing.launchRemoveAdsPurchase()
     }
 
@@ -643,7 +680,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun launchGpxImport() {
+        interstitialPolicy.noteAction()
+        val actionEligible = interstitialPolicy.shouldShowOnAction(SystemClock.elapsedRealtime())
         val launchImport = {
+            interstitialPolicy.noteExternalUiOpened()
             openGpxLauncher.launch(
                 arrayOf(
                     "application/gpx+xml",
@@ -655,8 +695,9 @@ class MainActivity : AppCompatActivity() {
             )
         }
         // Never gate a first import behind a full-screen ad: on fresh installs (and
-        // Play reviews) the ad would cover the app before any content is shown.
-        if (hasImportedGpxBefore()) {
+        // Play reviews) the ad would cover the app before any content is shown. The
+        // shared interstitial spacing keeps the ad out right after another one too.
+        if (hasImportedGpxBefore() && actionEligible) {
             showInterstitialThen(launchImport)
         } else {
             launchImport()
@@ -699,10 +740,12 @@ class MainActivity : AppCompatActivity() {
                         true
                     }
                     R.id.action_project_save_as -> {
+                        interstitialPolicy.noteExternalUiOpened()
                         saveProjectAsLauncher.launch("project.gpxlink.json")
                         true
                     }
                     R.id.action_project_load -> {
+                        interstitialPolicy.noteExternalUiOpened()
                         loadProjectLauncher.launch(
                             arrayOf("application/json", "application/*", "*/*"),
                         )
