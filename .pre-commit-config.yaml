@@ -29,7 +29,9 @@ repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks:
+      # The Play Data safety export is Google's byte-for-byte format and contains German text.
       - id: end-of-file-fixer
+        exclude: ^android/play/data_safety\.csv$
       - id: trailing-whitespace
       - id: check-yaml
       - id: check-toml
@@ -51,6 +53,7 @@ repos:
     rev: v2.4.2
     hooks:
       - id: codespell
+        exclude: ^android/play/data_safety\.csv$
         additional_dependencies: ["tomli"]
 
   - repo: https://github.com/compilerla/conventional-pre-commit
