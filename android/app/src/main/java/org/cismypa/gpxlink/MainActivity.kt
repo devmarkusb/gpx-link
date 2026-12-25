@@ -54,6 +54,8 @@ import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.progressindicator.LinearProgressIndicator
+import com.google.android.ump.ConsentInformation
+import com.google.android.ump.UserMessagingPlatform
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -99,6 +101,10 @@ class MainActivity : AppCompatActivity() {
     /** Decides when a full-screen ad may interrupt; see [InterstitialPolicy]. */
     private val interstitialPolicy = InterstitialPolicy()
     private var adsReady = false
+    private var adsInitializing = false
+    private var adsConsentInformation: ConsentInformation? = null
+    private var privacyOptionsRequired = false
+    private var interstitialLoadGeneration = 0
     private var lastNotifiedAdFree: Boolean? = null
     private val importExecutor = Executors.newSingleThreadExecutor()
     private val mapRenderExecutor = Executors.newSingleThreadExecutor()
@@ -413,18 +419,60 @@ class MainActivity : AppCompatActivity() {
             adBannerContainer.visibility = View.GONE
         }
         billing.start()
-        requestAdsConsentThen(this) { canRequestAds ->
+        val consentInformation = UserMessagingPlatform.getConsentInformation(this)
+        adsConsentInformation = consentInformation
+        requestAdsConsentThen(this, consentInformation) { canRequestAds ->
+            privacyOptionsRequired =
+                consentInformation.privacyOptionsRequirementStatus ==
+                    ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
             if (!canRequestAds) return@requestAdsConsentThen
-            applyAdMobDebugTestDeviceConfiguration()
-            MobileAds.initialize(this) {
-                runOnUiThread {
-                    if (isFinishing || isDestroyed) return@runOnUiThread
-                    adsReady = true
-                    maybeShowBannerAd()
-                    maybeLoadInterstitialAd()
-                }
+            MetaAdsPrivacy.applyUmpChoices(this)
+            initializeAds()
+        }
+    }
+
+    private fun initializeAds() {
+        if (adsReady || adsInitializing || isFinishing || isDestroyed) return
+        adsInitializing = true
+        applyAdMobDebugTestDeviceConfiguration()
+        MobileAds.initialize(this) {
+            runOnUiThread {
+                adsInitializing = false
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                adsReady = true
+                maybeShowBannerAd()
+                maybeLoadInterstitialAd()
             }
         }
+    }
+
+    private fun showPrivacyOptions() {
+        val consentInformation = adsConsentInformation ?: return
+        if (!privacyOptionsRequired) return
+        UserMessagingPlatform.showPrivacyOptionsForm(this) { _ ->
+            privacyOptionsRequired =
+                consentInformation.privacyOptionsRequirementStatus ==
+                    ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
+            MetaAdsPrivacy.applyUmpChoices(this)
+            discardAdsForPrivacyChoice()
+            if (!consentInformation.canRequestAds()) return@showPrivacyOptionsForm
+            if (adsReady) {
+                maybeShowBannerAd()
+                maybeLoadInterstitialAd()
+            } else {
+                initializeAds()
+            }
+        }
+    }
+
+    private fun discardAdsForPrivacyChoice() {
+        interstitialLoadGeneration += 1
+        interstitialAd = null
+        interstitialLoading = false
+        mapBannerAdView?.destroy()
+        mapBannerAdView = null
+        adBannerContainer.removeAllViews()
+        adBannerContainer.visibility = View.GONE
     }
 
     private fun applyAdFreeUi(adFree: Boolean) {
@@ -462,11 +510,11 @@ class MainActivity : AppCompatActivity() {
         adView.adListener =
             object : AdListener() {
                 override fun onAdLoaded() {
-                    adBannerContainer.visibility = View.VISIBLE
+                    if (mapBannerAdView === adView) adBannerContainer.visibility = View.VISIBLE
                 }
 
                 override fun onAdFailedToLoad(loadAdError: LoadAdError) {
-                    adBannerContainer.visibility = View.GONE
+                    if (mapBannerAdView === adView) adBannerContainer.visibility = View.GONE
                 }
 
                 override fun onAdClicked() {
@@ -486,12 +534,14 @@ class MainActivity : AppCompatActivity() {
         if (billing.isAdFreeCached()) return
         if (interstitialAd != null || interstitialLoading) return
         interstitialLoading = true
+        val loadGeneration = ++interstitialLoadGeneration
         InterstitialAd.load(
             this,
             getString(R.string.admob_interstitial_unit_id),
             AdRequest.Builder().build(),
             object : InterstitialAdLoadCallback() {
                 override fun onAdLoaded(loadedAd: InterstitialAd) {
+                    if (loadGeneration != interstitialLoadGeneration) return
                     interstitialLoading = false
                     if (isFinishing || isDestroyed || removeAdsBilling?.isAdFreeCached() == true) {
                         interstitialAd = null
@@ -501,6 +551,7 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 override fun onAdFailedToLoad(loadAdError: LoadAdError) {
+                    if (loadGeneration != interstitialLoadGeneration) return
                     interstitialLoading = false
                     interstitialAd = null
                 }
@@ -721,6 +772,7 @@ class MainActivity : AppCompatActivity() {
                 isVisible = !isAdFreeOwned()
                 removeAdsBilling?.formattedPrice?.let { title = getString(R.string.remove_ads_price, it) }
             }
+            menu.findItem(R.id.action_privacy_options)?.isVisible = privacyOptionsRequired
             menu.findItem(R.id.menu_marker_labels)?.let { item ->
                 val mode = markerLabelsFromPrefs()
                 item.title =
@@ -765,6 +817,10 @@ class MainActivity : AppCompatActivity() {
                     }
                     R.id.action_restore_purchases -> {
                         restorePurchases()
+                        true
+                    }
+                    R.id.action_privacy_options -> {
+                        showPrivacyOptions()
                         true
                     }
                     else -> false

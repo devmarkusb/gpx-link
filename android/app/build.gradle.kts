@@ -178,6 +178,8 @@ dependencies {
     implementation("com.google.android.gms:play-services-ads:25.5.0")
     implementation("com.android.billingclient:billing-ktx:9.1.0")
     implementation("com.google.android.ump:user-messaging-platform:4.0.0")
+    // Decode UMP's US National GPP choices before initializing Meta mediation.
+    implementation("com.iabgpp:iabgpp-encoder:4.0.0")
     // AdMob mediation: one adapter per phase of android/MEDIATION.md (Meta first). Each adapter
     // adds the network's own SDK — native libs and, for Meta, a second dex under assets/ — so only
     // the adapters that are actually configured in the AdMob UI belong in the build. Versions are

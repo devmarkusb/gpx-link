@@ -24,4 +24,7 @@
     <item
         android:id="@+id/action_restore_purchases"
         android:title="@string/restore_purchases" />
+    <item
+        android:id="@+id/action_privacy_options"
+        android:title="@string/privacy_options" />
 </menu>

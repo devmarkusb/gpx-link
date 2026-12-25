@@ -1,10 +1,11 @@
 # AdMob mediation — setup runbook
 
-The code needs no change: each phase starts by **uncommenting that network's adapter line** in
+Each phase starts by **uncommenting that network's adapter line** in
 `android/app/build.gradle.kts` (and, for Mintegral, its Maven repository in
-`android/settings.gradle.kts`) and rebuilding once. Everything else is account/console work; this
-file is the checklist so it stays mechanical instead of research. Do it once per network, then
-never again.
+`android/settings.gradle.kts`) and rebuilding once. Meta's US-state opt-out signal is already
+connected to UMP's GPP data; other networks may need their own privacy-signal integration. The
+remaining work is account/console setup; this file is the checklist so it stays mechanical instead
+of research. Do it once per network, then never again.
 
 Adapter lines stay commented out until the network is configured in AdMob: each adapter adds the
 network's SDK to the APK (native libs, and for Meta an extra dex under `assets/`) and earns
@@ -30,17 +31,25 @@ Play Console SDK declaration in sync with what is actually serving.
 
 ## Per network: the shape of the work
 
-Every network is the same six moves:
+Every network follows the same six moves; create placements only where that network requires them
+for bidding:
 
 0. Uncomment the network's adapter line in `android/app/build.gradle.kts`, rebuild.
-1. Create an account, register the Android app, create **bidding** placements for the
-   **banner** and **interstitial** formats.
-2. Copy the network's IDs.
+1. Create an account and register the Android app; create **bidding** placements for the
+   **banner** and **interstitial** formats where required.
+2. Copy the network's placement IDs and any account or app keys required for mapping.
 3. In **AdMob → Mediation**, create (or extend) a mediation group per format, add the network as
    a **Bidding** ad source, sign the bidding partnership agreement, map the IDs.
 4. Add the network to the **European regulations** and **US state regulations** ad partner lists
    (AdMob → Privacy & messaging).
 5. Append the network's line(s) to `app-ads.txt`, and declare its SDK in Play Console.
+
+Meta's US-state **Limited Data Use** signal is applied from the UMP US National GPP section before
+AdMob initializes. When UMP records an opt-out of sale, sharing, or targeted advertising (or GPC),
+the app enables Meta LDU and lets Meta determine whether the user is in a state where LDU applies.
+The **Privacy options** menu entry is shown when UMP requires it, so users can revisit their choice.
+For EEA traffic, Google lists Meta's consent-forwarding version as unspecified; confirm the
+Meta-specific GDPR/TCF requirements with your Meta partner manager before enabling EEA demand.
 
 The sections below give the exact click path per network.
 
@@ -65,24 +74,25 @@ Account and placements (business.facebook.com/pub/start):
 
 AdMob:
 
-6. [ ] **Mediation → Create mediation group** → format *Banner*, platform *Android* → enable,
+1. [ ] **Mediation → Create mediation group** → format *Banner*, platform *Android* → enable,
        **Add ad units** (your existing banner unit) → **Ad Sources → Bidding → Add ad source**
        → *Meta Audience Network* → **Acknowledge & agree** (bidding partnership) → **Add mapping**
        → paste the banner Placement ID → Save.
-7. [ ] Repeat step 6 for the *Interstitial* group and interstitial ad unit.
-8. [ ] **Privacy & messaging → European regulations → Ad partners** → add **Meta**.
-9. [ ] **Privacy & messaging → US state regulations → Ad partners** → add **Meta**.
+2. [ ] Repeat step 1 for the *Interstitial* group and interstitial ad unit.
+3. [ ] **Privacy & messaging → European regulations → Ad partners** → add **Meta**.
+4. [ ] **Privacy & messaging → US state regulations → Ad partners** → add **Meta**.
 
 `app-ads.txt` (one line per Placement ID, or one with your Business ID):
 
-```
+```text
 facebook.com, <Business ID>, RESELLER, c3e20eee3f780d68
 ```
 
 Testing: Meta serves test ads only in **test mode** (Meta docs: *Testing Audience Network
 implementation*), and the test device must have the Facebook app installed and be logged in.
 Verify with AdMob **ad inspector → single ad source testing → Meta Audience Network (Bidding)**.
-Turn Meta test mode **off** before release.
+Test both opt-out and opt-in UMP choices with a regulated-US debug geography and verify that the
+LDU setting is applied before mediation initializes. Turn Meta test mode **off** before release.
 
 ## Phase 2 — AppLovin
 
@@ -98,10 +108,10 @@ Account (dash.applovin.com):
 
 AdMob:
 
-3. [ ] Mediation group *Banner* → **Bidding → Add ad source** → *AppLovin* → partnership
+1. [ ] Mediation group *Banner* → **Bidding → Add ad source** → *AppLovin* → partnership
        agreement → **Add mapping** → paste the **SDK Key** → Save.
-4. [ ] Same for the *Interstitial* group.
-5. [ ] **European regulations** and **US state regulations** ad partners → add **AppLovin Corp.**
+2. [ ] Same for the *Interstitial* group.
+3. [ ] **European regulations** and **US state regulations** ad partners → add **AppLovin Corp.**
 
 `app-ads.txt`: the seller line is in the AppLovin dashboard under
 *Account → IAB supply chain validation* — copy it from there (it contains your account-specific
@@ -124,10 +134,10 @@ Account (cloud.unity.com):
 
 AdMob:
 
-5. [ ] Mediation group *Banner* → **Bidding → Add ad source** → *Unity Ads* → partnership
+1. [ ] Mediation group *Banner* → **Bidding → Add ad source** → *Unity Ads* → partnership
        agreement → **Add mapping** → **Game ID** + banner **Placement ID** → Save.
-6. [ ] Same for *Interstitial*.
-7. [ ] **European regulations** and **US state regulations** ad partners → add **Unity Ads**.
+2. [ ] Same for *Interstitial*.
+3. [ ] **European regulations** and **US state regulations** ad partners → add **Unity Ads**.
 
 `app-ads.txt`: **Setup → Organization Settings → App-ads.txt → Show full list** in the Unity
 dashboard gives the exact lines — append that list to your file. Also set the **Developer
@@ -153,10 +163,10 @@ Account (dev.mintegral.com):
 
 AdMob:
 
-4. [ ] Mediation group → **Bidding → Add ad source** → *Mintegral* → partnership agreement →
+1. [ ] Mediation group → **Bidding → Add ad source** → *Mintegral* → partnership agreement →
        **Add mapping** → **App Key**, **App ID**, **Placement ID**, **Ad Unit ID** → Save.
-5. [ ] Same for the other format.
-6. [ ] Ad partners: add **Mobvista/Mintegral** to the European and US state lists.
+2. [ ] Same for the other format.
+3. [ ] Ad partners: add **Mobvista/Mintegral** to the European and US state lists.
 
 `app-ads.txt`: Mintegral's seller entry is listed in their
 *app-ads.txt* documentation/blog; use the line matching your account type (DIRECT if you have a
