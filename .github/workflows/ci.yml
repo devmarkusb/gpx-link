@@ -102,6 +102,16 @@ jobs:
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
+  play-declarations:
+    name: Google Play declarations
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Check permissions, libraries and Data safety answers
+        run: python3 scripts/play_declarations.py check
+
   android:
     name: Android (assembleDebug)
     runs-on: ubuntu-latest
@@ -137,6 +147,11 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon -PreleaseSmokeTest=true assembleDebug assembleRelease
+
+      - name: Check permissions added by SDKs
+        run: |
+          python3 scripts/play_declarations.py check --merged-manifest \
+            android/app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml
 
       - name: Enable hardware acceleration for the emulator
         run: |
