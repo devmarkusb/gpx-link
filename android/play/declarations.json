@@ -1,0 +1,46 @@
+{
+  "permissions": [
+    "android.permission.ACCESS_COARSE_LOCATION",
+    "android.permission.ACCESS_FINE_LOCATION",
+    "android.permission.INTERNET",
+    "android.permission.WRITE_EXTERNAL_STORAGE"
+  ],
+  "dependencies": [
+    "androidx.activity:activity-ktx",
+    "androidx.appcompat:appcompat",
+    "androidx.core:core-ktx",
+    "androidx.recyclerview:recyclerview",
+    "com.android.billingclient:billing-ktx",
+    "com.google.android.gms:play-services-ads",
+    "com.google.android.material:material",
+    "com.google.android.ump:user-messaging-platform"
+  ],
+  "data_safety": {
+    "data_types": [
+      "PSL_APPROX_LOCATION",
+      "PSL_CRASH_LOGS",
+      "PSL_DEVICE_ID",
+      "PSL_PERFORMANCE_DIAGNOSTICS",
+      "PSL_USER_INTERACTION"
+    ],
+    "purposes": [
+      "PSL_ADVERTISING",
+      "PSL_ANALYTICS",
+      "PSL_FRAUD_PREVENTION_SECURITY"
+    ]
+  },
+  "merged_permissions": [
+    "android.permission.ACCESS_ADSERVICES_AD_ID",
+    "android.permission.ACCESS_ADSERVICES_ATTRIBUTION",
+    "android.permission.ACCESS_ADSERVICES_TOPICS",
+    "android.permission.ACCESS_COARSE_LOCATION",
+    "android.permission.ACCESS_FINE_LOCATION",
+    "android.permission.ACCESS_NETWORK_STATE",
+    "android.permission.FOREGROUND_SERVICE",
+    "android.permission.INTERNET",
+    "android.permission.WAKE_LOCK",
+    "android.permission.WRITE_EXTERNAL_STORAGE",
+    "com.android.vending.BILLING",
+    "com.google.android.gms.permission.AD_ID"
+  ]
+}

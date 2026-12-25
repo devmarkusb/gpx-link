@@ -148,6 +148,7 @@ The generator uses the phone captures and route illustration in `scripts/play-as
 1. Create the app listing if it does not exist; accept Play App Signing and register your **upload** certificate.
 2. In **API access**, link a Google Cloud project and create a **service account** with permission to release; download JSON into **`PLAY_SERVICE_ACCOUNT_JSON`**.
 3. Complete **store listing**, **content rating**, **target audience**, **privacy policy** / **data safety** as required (the app declares **`INTERNET`**).
+   The Data safety form is checked and uploaded from the repo; see **[android/play/README.md](android/play/README.md)**.
 4. Promote builds from **internal testing** upward once binaries install and behave as expected.
 
 ## Notes
