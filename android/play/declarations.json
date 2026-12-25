@@ -27,7 +27,15 @@
       "PSL_ADVERTISING",
       "PSL_ANALYTICS",
       "PSL_FRAUD_PREVENTION_SECURITY"
-    ]
+    ],
+    "collected_only": {
+      "PSL_PRECISE_LOCATION": {
+        "purposes": [
+          "PSL_APP_FUNCTIONALITY"
+        ],
+        "optional": true
+      }
+    }
   },
   "merged_permissions": [
     "android.permission.ACCESS_ADSERVICES_AD_ID",

@@ -16,6 +16,13 @@ These files keep the two in step.
 3. Run `python3 scripts/play_declarations.py check --require-csv` from the repo root.
 4. Commit the file. Merging it to `main` uploads it to Google Play.
 
+## What the app itself sends
+
+In `declarations.json`, `data_types` covers the ad SDKs. `collected_only` covers what the app sends to
+other services at the user's request, which is declared as collected but not shared.
+
+The map's **My location** button centres the map, so the tile servers can tell the area. That is why `PSL_PRECISE_LOCATION` is declared.
+
 ## When CI reports an unreviewed permission or library
 
 1. Look up what the SDK collects in the [Google Play SDK Index](https://play.google.com/sdks).
