@@ -52,8 +52,14 @@ repos:
   - repo: https://github.com/codespell-project/codespell
     rev: v2.4.2
     hooks:
+      # Translated app strings and store listings are not English.
       - id: codespell
-        exclude: ^android/play/data_safety\.csv$
+        exclude: |
+          (?x)^(
+            android/play/data_safety\.csv|
+            android/app/src/main/res/values-[^/]+/strings\.xml|
+            android/fastlane/metadata/android/(de-DE|es-ES|fr-FR|id|it-IT|pt-BR)/.*
+          )$
         additional_dependencies: ["tomli"]
 
   - repo: https://github.com/compilerla/conventional-pre-commit

@@ -14,11 +14,56 @@ INK = "#143629"
 PAPER = "#FFF6E3"
 
 _REPO = Path(__file__).resolve().parent.parent
-OUT_DIR = _REPO / "android/fastlane/metadata/android/en-US/images"
+METADATA_DIR = _REPO / "android/fastlane/metadata/android"
+OUT_DIR = METADATA_DIR / "en-US/images"
 SOURCE_DIR = _REPO / "scripts/play-assets"
-SHOT_DIR = OUT_DIR / "phoneScreenshots"
 DESKTOP_ICON_DIR = _REPO / "src/gpx_link/gui/icons"
 DESKTOP_ICON_SIZES = (16, 32, 64, 128, 256, 512)
+# Per locale: feature graphic tagline, then one caption per phone screenshot.
+TEXTS = {
+    "en-US": (
+        "Explore the stops\non your GPX route",
+        "Look up a route stop\nin Google Maps",
+        "Choose which GPX\nfiles to show",
+        "See the whole route\nand its stops",
+    ),
+    "de-DE": (
+        "Die Stopps Ihrer\nGPX-Route entdecken",
+        "Stopps in Google\nMaps nachschlagen",
+        "GPX-Dateien\ngezielt anzeigen",
+        "Die ganze Route\nmit allen Stopps",
+    ),
+    "es-ES": (
+        "Explora las paradas\nde tu ruta GPX",
+        "Busca una parada\nen Google Maps",
+        "Elige qué archivos\nGPX mostrar",
+        "Ve toda la ruta\ny sus paradas",
+    ),
+    "id": (
+        "Jelajahi titik singgah\ndi rute GPX Anda",
+        "Cari titik singgah\ndi Google Maps",
+        "Pilih file GPX\nyang ditampilkan",
+        "Lihat seluruh rute\ndan titik singgah",
+    ),
+    "pt-BR": (
+        "Explore as paradas\nda sua rota GPX",
+        "Consulte uma parada\nno Google Maps",
+        "Escolha quais arquivos\nGPX mostrar",
+        "Veja a rota inteira\ne suas paradas",
+    ),
+    "fr-FR": (
+        "Explorez les étapes\nde votre trace GPX",
+        "Trouvez une étape\ndans Google Maps",
+        "Choisissez les GPX\nà afficher",
+        "Tout l’itinéraire\net ses étapes",
+    ),
+    "it-IT": (
+        "Esplora le tappe\ndel tuo percorso GPX",
+        "Cerca una tappa\nin Google Maps",
+        "Scegli i file GPX\nda mostrare",
+        "Tutto il percorso\ne le sue tappe",
+    ),
+}
 
 
 def try_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
@@ -34,6 +79,17 @@ def try_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
         if fp.is_file():
             return ImageFont.truetype(str(fp), size=size)
     return ImageFont.load_default()
+
+
+def fit_font(
+    draw: ImageDraw.ImageDraw, text: str, size: int, max_width: int
+) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    """Largest font up to ``size`` whose widest line fits into ``max_width``."""
+    font = try_font(size)
+    while size > 10 and draw.multiline_textbbox((0, 0), text, font=font)[2] > max_width:
+        size -= 1
+        font = try_font(size)
+    return font
 
 
 def draw_pin(
@@ -71,15 +127,15 @@ def gen_icon_512() -> Image.Image:
     return img.convert("RGB")
 
 
-def gen_feature_1024_500() -> Image.Image:
+def gen_feature_1024_500(tagline: str) -> Image.Image:
     with Image.open(SOURCE_DIR / "route-landscape.jpg") as source:
         image = source.convert("RGB")
     draw = ImageDraw.Draw(image)
     draw.text((96, 142), "Maps GPX", font=try_font(64), fill=INK)
     draw.multiline_text(
         (100, 230),
-        "Explore the stops\non your GPX route",
-        font=try_font(32),
+        tagline,
+        font=fit_font(draw, tagline, 32, 330),
         fill=INK,
         spacing=4,
     )
@@ -92,7 +148,7 @@ def phone_card(source_name: str, caption: str) -> Image.Image:
     draw.multiline_text(
         (540, 148),
         caption,
-        font=try_font(78),
+        font=fit_font(draw, caption, 78, 1000),
         fill=INK,
         anchor="mm",
         align="center",
@@ -120,7 +176,6 @@ def write_desktop_icons(icon: Image.Image) -> None:
 
 def main() -> int:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    SHOT_DIR.mkdir(parents=True, exist_ok=True)
 
     icon = gen_icon_512()
     icon_path = OUT_DIR / "icon.png"
@@ -129,30 +184,24 @@ def main() -> int:
 
     write_desktop_icons(icon)
 
-    feat = gen_feature_1024_500()
-    feat_path = OUT_DIR / "featureGraphic.png"
-    feat.save(feat_path, "PNG", optimize=True)
-    print(f"Wrote {feat_path}")
+    sources = (
+        ("01-Screenshot_20260507-233753_Maps GPX.jpg", "01-waypoints"),
+        ("02-Screenshot_20260508-002540_Maps GPX.jpg", "02-files"),
+        ("03-Screenshot_20260508-002659_Maps GPX.jpg", "03-route"),
+    )
+    for locale, (tagline, *captions) in TEXTS.items():
+        image_dir = METADATA_DIR / locale / "images"
+        shot_dir = image_dir / "phoneScreenshots"
+        shot_dir.mkdir(parents=True, exist_ok=True)
 
-    shots = [
-        (
-            "01-Screenshot_20260507-233753_Maps GPX.jpg",
-            "01-waypoints",
-            "Look up a route stop\nin Google Maps",
-        ),
-        (
-            "02-Screenshot_20260508-002540_Maps GPX.jpg",
-            "02-files",
-            "Choose which GPX\nfiles to show",
-        ),
-        (
-            "03-Screenshot_20260508-002659_Maps GPX.jpg",
-            "03-route",
-            "See the whole route\nand its stops",
-        ),
-    ]
-    for source_name, name, caption in shots:
-        phone_card(source_name, caption).save(SHOT_DIR / f"{name}.png", optimize=True)
+        feat_path = image_dir / "featureGraphic.png"
+        gen_feature_1024_500(tagline).save(feat_path, "PNG", optimize=True)
+        print(f"Wrote {feat_path}")
+
+        for (source_name, name), caption in zip(sources, captions, strict=True):
+            phone_card(source_name, caption).save(
+                shot_dir / f"{name}.png", optimize=True
+            )
 
     return 0
 
