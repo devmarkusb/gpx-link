@@ -5,7 +5,7 @@ Maps GPX ist für alle, die eine GPX-Datei haben. Camper schlagen einen Campingp
 <b>Ihre GPX-Dateien erkunden</b>
 • Verfolgen Sie den Verlauf von Tracks und Routen auf einer OpenStreetMap-Karte.
 • Öffnen Sie mehrere GPX-Dateien zusammen und wählen Sie, welche angezeigt werden. Vergleichen Sie zwei Routen oder ergänzen Sie Ihre Route um eine eigene Datei mit Campingplätzen.
-• Tippen Sie auf einen benannten Wegpunkt, um in Google Maps nahe der gespeicherten Position danach zu suchen. Ein Wegpunkt ohne eigenen Namen öffnet sich an seinen Koordinaten.
+• Tippen Sie auf einen benannten Wegpunkt, um in Google Maps nahe der gespeicherten Position danach zu suchen. Bei einem Wegpunkt ohne eigenen Namen öffnet sich Google Maps an seinen Koordinaten.
 
 <b>Stopps zur Route hinzufügen</b>
 Die optionale Begleit-App GPX POI Enricher findet Orte entlang einer Route oder in einem Umkreis und speichert sie als Wegpunkte. Öffnen Sie die so erzeugte GPX-Datei hier, um die Stopps auf der Karte zu sehen.

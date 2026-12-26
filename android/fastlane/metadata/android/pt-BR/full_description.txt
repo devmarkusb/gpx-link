@@ -1,11 +1,11 @@
 Abra um arquivo GPX para ver sua rota e as paradas marcadas em um único mapa. Toque em um waypoint para pesquisá-lo no Google Maps.
 
-O Maps GPX é para qualquer pessoa que tenha um arquivo GPX. Campistas podem consultar um camping marcado no caminho para o litoral. Trilheiros e corredores podem encontrar o ponto de partida onde o grupo vai se reunir. Ciclistas podem conferir o horário de um café marcado no pedal do clube. Planejando uma viagem de carro? Abra seu roteiro e toque em um mirante salvo para ver onde você vai parar.
+O Maps GPX é para qualquer pessoa que tenha um arquivo GPX. Campistas podem consultar um camping marcado no caminho para o litoral. Trilheiros e corredores podem encontrar o ponto de partida onde o grupo vai se reunir. Ciclistas podem conferir o horário de funcionamento de um café marcado no pedal do clube. Planejando uma viagem de carro? Abra seu roteiro e toque em um mirante salvo para ver onde você vai parar.
 
 <b>Explore seus arquivos GPX</b>
 • Acompanhe o traçado de trilhas e rotas sobre um mapa do OpenStreetMap.
 • Abra vários arquivos GPX juntos e escolha quais mostrar. Compare duas rotas ou adicione à sua rota um arquivo separado com campings.
-• Toque em um waypoint com nome para pesquisá-lo no Google Maps perto do local salvo. Um waypoint sem nome específico abre nas suas coordenadas.
+• Toque em um waypoint com nome para pesquisá-lo no Google Maps perto do local salvo. Se o waypoint não tiver um nome específico, o Google Maps será aberto nas coordenadas correspondentes.
 
 <b>Adicione paradas a uma rota</b>
 O app complementar opcional GPX POI Enricher encontra lugares ao longo de uma rota ou dentro de um raio e os salva como waypoints. Abra aqui o GPX gerado para ver essas paradas no mapa.

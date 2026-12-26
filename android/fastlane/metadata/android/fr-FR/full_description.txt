@@ -5,7 +5,7 @@ Maps GPX s’adresse à toute personne disposant d’un fichier GPX. Les campeur
 <b>Explorez vos fichiers GPX</b>
 • Suivez le tracé des traces et des itinéraires sur un fond de carte OpenStreetMap.
 • Ouvrez plusieurs fichiers GPX ensemble et choisissez ceux à afficher. Comparez deux itinéraires ou ajoutez à votre parcours un fichier séparé de campings.
-• Touchez un point de cheminement nommé pour le rechercher dans Google Maps près de sa position enregistrée. Un point sans nom précis s’ouvre à ses coordonnées.
+• Touchez un point de cheminement nommé pour le rechercher dans Google Maps près de sa position enregistrée. Si le point de cheminement n’a pas de nom spécifique, Google Maps s’ouvre à ses coordonnées.
 
 <b>Ajoutez des étapes à un itinéraire</b>
 L’application compagnon facultative GPX POI Enricher trouve des lieux le long d’un itinéraire ou dans un rayon donné et les enregistre comme points de cheminement. Ouvrez ici le GPX obtenu pour voir ces étapes sur la carte.

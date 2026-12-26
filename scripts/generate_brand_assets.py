@@ -48,7 +48,7 @@ TEXTS = {
     "pt-BR": (
         "Explore as paradas\nda sua rota GPX",
         "Consulte uma parada\nno Google Maps",
-        "Escolha os arquivos\nGPX a mostrar",
+        "Escolha quais arquivos\nGPX mostrar",
         "Veja a rota inteira\ne suas paradas",
     ),
     "fr-FR": (

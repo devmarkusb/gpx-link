@@ -43,7 +43,7 @@
     <string name="marker_labels_auto">Auto (poucos visíveis)</string>
     <string name="marker_labels_on">Ativados</string>
     <string name="marker_labels_off">Desativados</string>
-    <string name="remove_ads_price">Remover anúncios · %1$s uma única vez</string>
+    <string name="remove_ads_price">Remover anúncios · pagamento único de %1$s</string>
     <string name="checkout_unavailable">O Google Play não conseguiu concluir a compra. Tentar novamente?</string>
     <string name="retry_checkout">Tentar novamente</string>
 </resources>

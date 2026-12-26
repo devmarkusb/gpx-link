@@ -1,1 +1,1 @@
-Agora em português. Abra arquivos GPX, veja no OSM e toque nos marcadores para o Google Maps.
+Agora em português. Abra arquivos GPX, veja-os no OSM e toque nos marcadores para abrir o Google Maps.

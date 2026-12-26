@@ -5,13 +5,13 @@ Maps GPX untuk siapa saja yang punya file GPX. Pekemah dapat mengecek area kemah
 <b>Jelajahi file GPX Anda</b>
 • Ikuti bentuk track dan rute di peta dasar OpenStreetMap.
 • Buka beberapa file GPX sekaligus dan pilih yang ingin ditampilkan. Bandingkan dua rute atau tambahkan file area kemah terpisah ke rute Anda.
-• Ketuk waypoint bernama untuk mencarinya di Google Maps di dekat lokasi tersimpan. Waypoint tanpa nama khusus dibuka pada koordinatnya.
+• Ketuk waypoint yang memiliki nama untuk mencarinya di Google Maps di dekat lokasi tersimpan. Jika waypoint tidak memiliki nama khusus, Google Maps akan dibuka pada koordinat tersebut.
 
 <b>Tambahkan titik singgah ke rute</b>
 Aplikasi pendamping opsional GPX POI Enricher dapat menemukan tempat di sepanjang rute atau dalam radius tertentu dan menyimpannya sebagai waypoint. Buka file GPX hasilnya di sini untuk melihat titik singgah tersebut di peta.
 https://play.google.com/store/apps/details?id=org.cismypa.gpxpoienricher
 
 <b>Privasi dan iklan</b>
-Tidak perlu akun. Peta memuat tile dan skrip OpenStreetMap melalui internet. Aplikasi dapat menampilkan iklan pihak ketiga. Satu kali pembelian di menu proyek akan menghapusnya.
+Tidak perlu akun. Peta memuat tile dan skrip OpenStreetMap melalui internet. Aplikasi dapat menampilkan iklan pihak ketiga. Pembelian satu kali di menu proyek akan menghapusnya.
 
 Maps GPX bersifat sumber terbuka dan memakai perender peta yang sama dengan aplikasi desktop dan alat baris perintah gpx-link.

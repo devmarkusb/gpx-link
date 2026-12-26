@@ -9,7 +9,7 @@
     <string name="fit_map_need_selection">Selecciona al menos un archivo GPX para ajustar el mapa.</string>
     <string name="delete_gpx">Eliminar</string>
     <string name="gpx_parse_error">No se pudo leer el GPX</string>
-    <string name="gpx_empty_features">No se encontraron waypoints ni puntos de track o de ruta en los archivos seleccionados.</string>
+    <string name="gpx_empty_features">No se encontraron waypoints, puntos de track ni puntos de ruta en los archivos seleccionados.</string>
     <string name="my_location_cd">Centrar el mapa en mi ubicación</string>
     <string name="my_location_tooltip">Mi ubicación</string>
     <string name="no_link_handler">No hay ninguna aplicación para abrir este enlace.</string>
@@ -23,7 +23,7 @@
     <string name="project_save_as">Guardar como…</string>
     <string name="project_load">Cargar…</string>
     <string name="project_new_confirm">¿Quitar todos los archivos GPX de esta sesión?</string>
-    <string name="project_replace_confirm">¿Reemplazar la lista GPX actual por este proyecto?</string>
+    <string name="project_replace_confirm">¿Reemplazar la lista actual de archivos GPX por este proyecto?</string>
     <string name="project_saved">Proyecto guardado en %1$s</string>
     <string name="project_saved_as">Proyecto guardado</string>
     <string name="project_save_failed">No se pudo guardar el proyecto</string>
@@ -40,7 +40,7 @@
     <string name="restore_purchases_done">Estado de las compras actualizado.</string>
     <string name="marker_labels">Etiquetas de marcadores</string>
     <string name="marker_labels_current">Etiquetas de marcadores: %1$s</string>
-    <string name="marker_labels_auto">Auto (si hay pocos a la vista)</string>
+    <string name="marker_labels_auto">Automático (pocos marcadores visibles)</string>
     <string name="marker_labels_on">Activadas</string>
     <string name="marker_labels_off">Desactivadas</string>
     <string name="remove_ads_price">Quitar anuncios · pago único de %1$s</string>
