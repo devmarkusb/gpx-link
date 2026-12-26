@@ -64,6 +64,8 @@ show_missing = true
 
 [tool.codespell]
 skip = ".venv,uv.lock,android/Gemfile.lock"
+# German and Indonesian words in the store image captions.
+ignore-words-list = "stopps,rute"
 
 [tool.semantic_release]
 version_toml = ["pyproject.toml:project.version"]

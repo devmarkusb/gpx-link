@@ -1,0 +1,17 @@
+Apri un file GPX per vedere il percorso e le tappe segnate su un’unica mappa. Tocca un waypoint per cercarlo in Google Maps.
+
+Maps GPX è per chiunque abbia un file GPX. I campeggiatori possono cercare un campeggio segnato lungo la strada per il mare. Escursionisti e runner possono trovare il punto di partenza in cui si ritrova il gruppo. I ciclisti possono controllare gli orari di un bar segnato nell’uscita del club. Stai organizzando un viaggio in auto? Apri il tuo itinerario e tocca un punto panoramico salvato per vedere dove ti fermerai.
+
+<b>Esplora i tuoi file GPX</b>
+• Segui l’andamento di tracce e percorsi su una mappa di base OpenStreetMap.
+• Apri più file GPX insieme e scegli quali mostrare. Confronta due percorsi o aggiungi al tuo un file separato con i campeggi.
+• Tocca un waypoint con un nome per cercarlo in Google Maps vicino alla posizione salvata. Se il waypoint non ha un nome specifico, Google Maps si apre alle sue coordinate.
+
+<b>Aggiungi tappe a un percorso</b>
+L’app complementare facoltativa GPX POI Enricher trova luoghi lungo un percorso o entro un raggio e li salva come waypoint. Apri qui il GPX risultante per vedere le tappe sulla mappa.
+https://play.google.com/store/apps/details?id=org.cismypa.gpxpoienricher
+
+<b>Privacy e annunci</b>
+Non serve un account. La mappa carica da Internet i riquadri di OpenStreetMap e gli script. L’app può mostrare annunci di terze parti. Un acquisto una tantum nel menu del progetto li rimuove.
+
+Maps GPX è open source e condivide il motore di visualizzazione della mappa con l’app desktop e gli strumenti da riga di comando gpx-link.

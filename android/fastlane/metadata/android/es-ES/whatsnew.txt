@@ -1,0 +1,1 @@
+Ahora en español. Abre archivos GPX, míralos en OSM y toca los marcadores para ir a Google Maps.

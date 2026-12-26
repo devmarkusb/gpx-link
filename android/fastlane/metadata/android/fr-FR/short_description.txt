@@ -1,0 +1,1 @@
+Affichez votre itinéraire GPX et ouvrez ses étapes dans Google Maps.
