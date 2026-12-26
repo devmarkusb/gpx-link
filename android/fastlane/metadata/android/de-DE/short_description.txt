@@ -1,0 +1,1 @@
+GPX-Route ansehen und markierte Stopps in Google Maps öffnen.

@@ -1,0 +1,17 @@
+Abre un archivo GPX y ve tu ruta y sus paradas marcadas en un solo mapa. Toca un waypoint para buscarlo en Google Maps.
+
+Maps GPX es para cualquiera que tenga un archivo GPX. Los campistas pueden consultar un camping marcado de camino a la costa. Senderistas y corredores pueden encontrar el punto de partida donde ha quedado su grupo. Los ciclistas pueden mirar el horario de un café marcado en la salida del club. ¿Preparas un viaje por carretera? Abre tu itinerario y toca un mirador guardado para ver dónde vas a parar.
+
+<b>Explora tus archivos GPX</b>
+• Sigue el trazado de tracks y rutas sobre un mapa de OpenStreetMap.
+• Abre varios archivos GPX a la vez y elige cuáles mostrar. Compara dos rutas o añade a tu ruta un archivo aparte con campings.
+• Toca un waypoint con nombre para buscarlo en Google Maps cerca de su posición guardada. Un waypoint sin nombre concreto se abre en sus coordenadas.
+
+<b>Añade paradas a una ruta</b>
+La app complementaria opcional GPX POI Enricher puede encontrar lugares a lo largo de una ruta o dentro de un radio y guardarlos como waypoints. Abre aquí el GPX resultante para ver esas paradas en el mapa.
+https://play.google.com/store/apps/details?id=org.cismypa.gpxpoienricher
+
+<b>Privacidad y anuncios</b>
+No se necesita ninguna cuenta. El mapa descarga teselas y scripts de OpenStreetMap por internet. La app puede mostrar anuncios de terceros. Una compra única en el menú del proyecto los elimina.
+
+Maps GPX es de código abierto y comparte el motor de mapas con la aplicación de escritorio y las herramientas de línea de comandos gpx-link.

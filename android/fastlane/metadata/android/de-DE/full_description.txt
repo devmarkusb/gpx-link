@@ -1,0 +1,17 @@
+Öffnen Sie eine GPX-Datei und sehen Sie Ihre Route mit allen markierten Stopps auf einer Karte. Tippen Sie auf einen Wegpunkt, um ihn in Google Maps nachzuschlagen.
+
+Maps GPX ist für alle, die eine GPX-Datei haben. Camper schlagen einen Campingplatz nach, der auf dem Weg zur Küste markiert ist. Wanderer und Läufer finden den Startpunkt, an dem sich ihre Gruppe trifft. Radfahrer prüfen die Öffnungszeiten eines Cafés, das auf der Vereinstour eingezeichnet ist. Sie planen eine Autoreise? Öffnen Sie Ihre Reiseroute und tippen Sie auf einen gespeicherten Aussichtspunkt, um zu sehen, wo Sie halten werden.
+
+<b>Ihre GPX-Dateien erkunden</b>
+• Verfolgen Sie den Verlauf von Tracks und Routen auf einer OpenStreetMap-Karte.
+• Öffnen Sie mehrere GPX-Dateien zusammen und wählen Sie, welche angezeigt werden. Vergleichen Sie zwei Routen oder ergänzen Sie Ihre Route um eine eigene Datei mit Campingplätzen.
+• Tippen Sie auf einen benannten Wegpunkt, um in Google Maps nahe der gespeicherten Position danach zu suchen. Ein Wegpunkt ohne eigenen Namen öffnet sich an seinen Koordinaten.
+
+<b>Stopps zur Route hinzufügen</b>
+Die optionale Begleit-App GPX POI Enricher findet Orte entlang einer Route oder in einem Umkreis und speichert sie als Wegpunkte. Öffnen Sie die so erzeugte GPX-Datei hier, um die Stopps auf der Karte zu sehen.
+https://play.google.com/store/apps/details?id=org.cismypa.gpxpoienricher
+
+<b>Datenschutz und Werbung</b>
+Kein Konto erforderlich. Die Karte lädt OpenStreetMap-Kacheln und Skripte über das Internet. Die App kann Werbung von Drittanbietern anzeigen. Ein einmaliger Kauf im Projektmenü entfernt sie.
+
+Maps GPX ist Open Source und nutzt denselben Kartenrenderer wie die Desktop-App und die Kommandozeilenwerkzeuge von gpx-link.

@@ -1,0 +1,17 @@
+Ouvrez un fichier GPX pour voir votre itinéraire et ses étapes sur une seule carte. Touchez un point de cheminement pour le rechercher dans Google Maps.
+
+Maps GPX s’adresse à toute personne disposant d’un fichier GPX. Les campeurs peuvent consulter un camping repéré sur la route de la côte. Les randonneurs et les coureurs peuvent trouver le point de départ où leur groupe a rendez-vous. Les cyclistes peuvent vérifier les horaires d’un café indiqué sur une sortie du club. Vous préparez un road trip ? Ouvrez votre itinéraire et touchez un point de vue enregistré pour voir où vous ferez halte.
+
+<b>Explorez vos fichiers GPX</b>
+• Suivez le tracé des traces et des itinéraires sur un fond de carte OpenStreetMap.
+• Ouvrez plusieurs fichiers GPX ensemble et choisissez ceux à afficher. Comparez deux itinéraires ou ajoutez à votre parcours un fichier séparé de campings.
+• Touchez un point de cheminement nommé pour le rechercher dans Google Maps près de sa position enregistrée. Un point sans nom précis s’ouvre à ses coordonnées.
+
+<b>Ajoutez des étapes à un itinéraire</b>
+L’application compagnon facultative GPX POI Enricher trouve des lieux le long d’un itinéraire ou dans un rayon donné et les enregistre comme points de cheminement. Ouvrez ici le GPX obtenu pour voir ces étapes sur la carte.
+https://play.google.com/store/apps/details?id=org.cismypa.gpxpoienricher
+
+<b>Confidentialité et publicités</b>
+Aucun compte n’est nécessaire. La carte charge les tuiles OpenStreetMap et des scripts par internet. L’application peut afficher des publicités tierces. Un achat unique dans le menu du projet les supprime.
+
+Maps GPX est open source et partage son moteur de carte avec l’application de bureau et les outils en ligne de commande gpx-link.

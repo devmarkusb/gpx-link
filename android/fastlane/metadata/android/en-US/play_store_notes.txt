@@ -19,6 +19,8 @@ Outputs (Fastlane default paths):
 
 Source phone captures and feature artwork live in scripts/play-assets/.
 The tablet screenshots are maintained separately.
+Feature graphic and phone captions are generated for every locale in TEXTS
+(scripts/generate_brand_assets.py). Other images fall back to en-US on Play.
 
 Still needed in Play Console (not in this folder)
 -------------------------------------------------
