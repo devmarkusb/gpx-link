@@ -50,7 +50,7 @@ val removeAdsProductId =
 
 android {
     namespace = "org.cismypa.gpxlink"
-    compileSdk = 36
+    compileSdk = 37
 
     buildFeatures {
         buildConfig = true
